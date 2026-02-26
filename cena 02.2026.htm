@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestión Educativa Consultores - Cena 2026</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #ffe0ec, #e0f7ff);
+    text-align: center;
+    margin: 0;
+    padding: 20px;
+}
+
+h1 {
+    font-size: 42px;
+    color: #ff4081;
+    font-family: "Comic Sans MS", cursive;
+}
+
+h2 {
+    color: #333;
+    margin-bottom: 20px;
+}
+
+.question {
+    background: white;
+    padding: 20px;
+    margin: 20px auto;
+    border-radius: 20px;
+    width: 95%;
+    max-width: 650px;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+}
+
+button {
+    margin: 6px;
+    padding: 12px 18px;
+    border: none;
+    border-radius: 12px;
+    background-color: #4CAF50;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    min-width: 90px;
+}
+
+button:hover {
+    background-color: #45a049;
+}
+
+/* 选中状态 */
+.selected {
+    background-color: #ff9800 !important;
+    transform: scale(1.1);
+}
+
+/* 控制按钮 */
+.controls {
+    margin: 20px;
+}
+
+#nextBtn {
+    background-color: #ff9800;
+}
+
+#showBtn {
+    background-color: #2196F3;
+}
+
+#resetBtn {
+    background-color: #ff5252;
+}
+
+/* 结果 */
+.result {
+    margin-top: 15px;
+    font-size: 15px;
+    text-align: left;
+    display: none;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Gestión Educativa Consultores</h1>
+<h2>Cena 2026 🍽️</h2>
+
+<div class="controls">
+    <button id="nextBtn" onclick="nextPerson()">Siguiente persona</button>
+    <button id="showBtn" onclick="toggleResults()">Ver resultados</button>
+    <button id="resetBtn" onclick="resetVotes()">Reiniciar</button>
+</div>
+
+<div id="app"></div>
+
+<script>
+
+// 人名（A-Z排序）
+const names = [
+"Asun","Benjamin","Davi","David","Helen","Jia","Jiaming","José",
+"JuanCarlos","Lilu","Linlin","Liulu","Mo","Rashid","Shanshan","Sonia","Yuekun"
+];
+
+// 问题
+const questions = [
+"¿Quién parece que se hará influencer?",
+"¿Quién parece que se hará rico de repente?",
+"¿Quién parece que abrirá una cafetería?",
+"¿Quién parece más fiel en el amor?",
+"¿Quién es el alma de la fiesta?",
+"¿Quién parece que dejará el trabajo para viajar?",
+"¿Quién es la persona más fiable?",
+"¿Quién trabaja con más detalle?",
+"¿Quién tiene más capacidad profesional?",
+"¿Quién es la persona más optimista?",
+"¿Quién tiene más paciencia?"
+];
+
+// 总票数
+let votes = {};
+// 当前人选择（防重复）
+let currentSelection = {};
+let showResults = false;
+
+// 初始化
+questions.forEach((q, i) => {
+    votes[i] = {};
+    names.forEach(n => votes[i][n] = 0);
+    currentSelection[i] = null;
+});
+
+// 渲染
+function render() {
+    const app = document.getElementById("app");
+    app.innerHTML = "";
+
+    questions.forEach((q, qi) => {
+
+        let div = document.createElement("div");
+        div.className = "question";
+
+        let title = document.createElement("h3");
+        title.innerText = q;
+        div.appendChild(title);
+
+        names.forEach(name => {
+            let btn = document.createElement("button");
+            btn.innerText = name;
+
+            btn.onclick = () => select(qi, name, btn);
+
+            btn.id = `q${qi}-${name}`;
+            div.appendChild(btn);
+        });
+
+        let result = document.createElement("div");
+        result.className = "result";
+        result.id = "result-" + qi;
+        div.appendChild(result);
+
+        app.appendChild(div);
+    });
+}
+
+// 选择（每题只能选一个）
+function select(qi, name, btn) {
+
+    // 如果已经选过，先取消旧的
+    if(currentSelection[qi]) {
+        let oldBtn = document.getElementById(`q${qi}-${currentSelection[qi]}`);
+        if(oldBtn) oldBtn.classList.remove("selected");
+
+        votes[qi][currentSelection[qi]]--;
+    }
+
+    // 设置新选择
+    currentSelection[qi] = name;
+    votes[qi][name]++;
+
+    btn.classList.add("selected");
+}
+
+// 下一个人
+function nextPerson() {
+
+    // 检查是否全部已选
+    for(let i in currentSelection) {
+        if(currentSelection[i] === null) {
+            alert("Por favor responde todas las preguntas antes de continuar");
+            return;
+        }
+    }
+
+    // 清除当前选择UI
+    questions.forEach((q, qi) => {
+        if(currentSelection[qi]) {
+            let btn = document.getElementById(`q${qi}-${currentSelection[qi]}`);
+            if(btn) btn.classList.remove("selected");
+        }
+        currentSelection[qi] = null;
+    });
+
+    alert("Siguiente persona 👏");
+}
+
+// 显示/隐藏结果
+function toggleResults() {
+    showResults = !showResults;
+
+    questions.forEach((q, qi) => {
+        const resultDiv = document.getElementById("result-" + qi);
+
+        if(showResults) {
+            resultDiv.style.display = "block";
+            updateResult(qi);
+        } else {
+            resultDiv.style.display = "none";
+        }
+    });
+
+    document.getElementById("showBtn").innerText =
+        showResults ? "Ocultar resultados" : "Ver resultados";
+}
+
+// 更新结果
+function updateResult(qi) {
+    const resultDiv = document.getElementById("result-" + qi);
+
+    let sorted = Object.entries(votes[qi])
+        .sort((a, b) => b[1] - a[1]);
+
+    let html = "<b>Resultados:</b><br>";
+
+    sorted.forEach(([name, count], index) => {
+        if(count > 0) {
+            html += `${index+1}. ${name} — ${count} votos<br>`;
+        }
+    });
+
+    if(html === "<b>Resultados:</b><br>") {
+        html += "Sin votos aún";
+    }
+
+    resultDiv.innerHTML = html;
+}
+
+// 重置
+function resetVotes() {
+    if(confirm("¿Seguro que quieres reiniciar?")) {
+        questions.forEach((q, i) => {
+            names.forEach(n => votes[i][n] = 0);
+            currentSelection[i] = null;
+        });
+        render();
+    }
+}
+
+render();
+
+</script>
+
+</body>
+</html>
